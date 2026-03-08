@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Messages - M-POS</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+</head>
+
+<body>
+
+  <header class="navbar">
+    <h2 class="logo">M-POS</h2>
+    <nav>
+      <a href="index.html">POS</a>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="expenses.html">Expenses</a>
+      <a href="products.html">Products</a>
+      <a class="active">Messages</a>
+      <a href="reports.html">Reports</a>
+      <a href="transactions.html">Transactions</a>
+      <div class="profile-container">
+        <div class="profile-icon" id="profileIcon">👤</div>
+        <div class="profile-dropdown" id="profileDropdown">
+          <div class="dropdown-item" id="userNameDisplay">Name</div>
+          <div class="dropdown-divider"></div>
+          <div class="dropdown-item" onclick="logout()">Logout</div>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main class="dashboard-container">
+    <div class="dashboard-controls">
+      <h1>WhatsApp Messaging</h1>
+      <div class="header-actions">
+        <button onclick="openTemplateModal()" class="primary-btn">
+          <span class="material-icons">add</span> Add Template
+        </button>
+      </div>
+    </div>
+
+    <!-- Stats for context -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Total Customers</div>
+        <p class="stat-value" id="totalCustomersCount">0</p>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Saved Templates</div>
+        <p class="stat-value" id="totalTemplatesCount">0</p>
+      </div>
+      <div class="stat-card" id="whatsappStatusCard"
+        style="display: flex; flex-direction: column; justify-content: space-between;">
+        <div class="stat-label">WhatsApp Connection</div>
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 0.5rem;">
+          <p class="stat-value" id="whatsappStatus" style="font-size: 1.25rem; color: #ef4444; margin: 0;">Disconnected
+          </p>
+          <button onclick="openQRModal()" class="edit-btn-small"
+            style="background: var(--primary); color: white; padding: 0.4rem 1rem;">Connect</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="messages-container" style="margin-top: 2rem;">
+      <!-- Customer Listing Grid (Top) -->
+      <section class="dashboard-section" style="margin-bottom: 2rem; width: 100%;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+          <h3 style="display: flex; align-items: center; gap: 0.5rem; margin: 0;">
+            <span class="material-icons">people</span> Recipients Listing
+          </h3>
+          <div style="display: flex; gap: 1rem; align-items: center;">
+            <div class="search-wrapper" style="width: 300px;">
+              <input type="text" placeholder="Search customer name or phone..." id="searchCustomers"
+                class="search-input" style="padding-left: 2.5rem;  margin-top: 2rem !important;">
+            </div>
+            <select id="pageSizeSelector" class="filter-select" onchange="changePageSize(this.value)">
+              <option value="10">10 per page</option>
+              <option value="20">20 per page</option>
+              <option value="50">50 per page</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-container" style="background: rgba(15, 23, 42, 0.4); border-radius: 1rem; overflow: hidden;">
+          <table style="width: 100%; border-collapse: collapse; text-align: left;">
+            <thead style="background: rgba(30, 41, 59, 0.6);">
+              <tr>
+                <th style="padding: 1rem;"><input type="checkbox" id="selectAllCheckbox"
+                    onclick="toggleSelectAll(this.checked)"></th>
+                <th style="padding: 1rem;">Customer Name</th>
+                <th style="padding: 1rem;">Phone Number</th>
+                <th style="padding: 1rem;">Total Orders</th>
+                <th style="padding: 1rem;">Last Order Date</th>
+              </tr>
+            </thead>
+            <tbody id="customersTableBody">
+              <!-- Customers will be rendered here -->
+            </tbody>
+          </table>
+        </div>
+
+        <div class="pagination-controls"
+          style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.5rem; padding: 0 1rem;">
+          <div id="pageInfo" style="color: var(--text-muted);">Showing 0 to 0 of 0 customers</div>
+          <div style="display: flex; gap: 0.5rem;">
+            <button id="prevPageBtn" class="edit-btn-small" onclick="changePage(-1)" disabled>Previous</button>
+            <span id="currentPageDisplay"
+              style="padding: 0.4rem 1rem; background: var(--primary); color: white; border-radius: 0.5rem;">1</span>
+            <button id="nextPageBtn" class="edit-btn-small" onclick="changePage(1)" disabled>Next</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="messages-grid">
+        <!-- Template Management (Left) -->
+        <section class="dashboard-section" style="flex: 1; min-width: 300px;">
+          <h3 style="margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
+            <span class="material-icons">description</span> Message Templates
+          </h3>
+          <div id="templatesList" class="grid" style="grid-template-columns: 1fr; gap: 1rem;">
+            <!-- Templates will be rendered here -->
+          </div>
+        </section>
+
+        <!-- Message Composition (Right) -->
+        <aside class="dashboard-section"
+          style="flex: 1.5; min-width: 400px; background: rgba(30, 41, 59, 0.4); border-radius: 1.5rem; padding: 2rem;">
+          <h3 style="margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
+            <span class="material-icons">send</span> Compose & Send
+          </h3>
+
+          <div class="input-group">
+            <label>Select Template</label>
+            <select id="templateSelector" class="filter-select" style="width: 100%;" onchange="loadTemplateToEditor()">
+              <option value="">-- Choose a template --</option>
+            </select>
+          </div>
+
+          <div class="input-group">
+            <label>Message Content</label>
+            <textarea id="messageEditor" class="search-input"
+              style="width: 100%; height: 150px; padding: 1rem; font-family: inherit; resize: vertical;"
+              placeholder="Compose your message here..."></textarea>
+            <small style="color: var(--text-muted); margin-top: 0.5rem; display: block;">TIP: Use {name} to personalize
+              with customer name.</small>
+          </div>
+
+          <div class="input-group">
+            <label>Image URL (Optional)</label>
+            <input type="text" id="messageImageUrl" class="search-input" placeholder="http://example.com/image.jpg"
+              style="width: 100%;">
+          </div>
+
+          <div style="margin-top: 2rem; display: flex; gap: 1rem; align-items: stretch;">
+            <button onclick="sendToSelected()" class="pay-btn cash"
+              style="flex: 1; margin: 0; display: flex; align-items: center; justify-content: center; gap: 0.5rem; height: 50px;">
+              <span class="material-icons">send</span> Send to Selected
+            </button>
+            <button onclick="sendToAll()" class="pay-btn premium-loop-btn"
+              style="flex: 1; margin: 0; display: flex; align-items: center; justify-content: center; gap: 0.5rem; height: 50px;">
+              <span class="material-icons">group</span> Send to All (Loop)
+            </button>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <!-- Template Modal -->
+  <div id="templateModal" class="modal">
+    <div class="modal-content" style="max-width: 600px;">
+      <div class="modal-header">
+        <h3 id="templateModalTitle">📝 Add Template</h3>
+        <span class="close" onclick="closeTemplateModal()">&times;</span>
+      </div>
+      <form id="templateForm">
+        <input type="hidden" id="templateId">
+        <div class="input-group">
+          <label>Template Name</label>
+          <input type="text" id="templateName" placeholder="e.g. Welcome Message" required class="search-input"
+            style="width: 100%;">
+        </div>
+        <div class="input-group">
+          <label>Content</label>
+          <textarea id="templateContent" placeholder="Enter message content..." required class="search-input"
+            style="width: 100%; height: 150px; padding: 1rem; resize: vertical;"></textarea>
+        </div>
+        <div class="input-group">
+          <label>Default Image URL (Optional)</label>
+          <input type="text" id="templateImageUrl" placeholder="http://example.com/image.jpg" class="search-input"
+            style="width: 100%;">
+        </div>
+        <div class="modal-buttons" style="display: flex; gap: 1rem; margin-top: 2rem;">
+          <button type="submit" class="pay-btn cash" style="flex: 1; margin: 0;">Save Template</button>
+          <button type="button" onclick="closeTemplateModal()" class="close-btn"
+            style="flex: 1; border-radius: 0.75rem; border: 1px solid var(--border); background: transparent; color: var(--text-secondary); cursor: pointer;">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Broadcast Progress Modal -->
+  <div id="broadcastModal" class="modal">
+    <div class="modal-content" style="max-width: 450px; text-align: center; padding: 2.5rem;">
+      <div id="broadcastStatusIcon" style="margin-bottom: 1.5rem;">
+        <span class="material-icons" style="font-size: 4rem; color: var(--primary);">send</span>
+      </div>
+      <h3 id="broadcastTitle">Sending Messages</h3>
+      <p id="broadcastProgress" style="color: var(--text-muted); margin: 0.5rem 0 1.5rem 0;">Recipient 1 of 10</p>
+
+      <div class="current-recipient-box"
+        style="background: rgba(15, 23, 42, 0.4); border-radius: 1rem; padding: 1.5rem; margin-bottom: 2rem;">
+        <h4 id="currentRecipientName" style="margin: 0; color: var(--text-primary);">Customer Name</h4>
+        <p id="currentRecipientPhone" style="margin: 0.25rem 0 0 0; color: var(--text-muted); font-size: 0.9rem;">+91
+          9876543210</p>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+        <button id="sendNextBtn" onclick="processNextInQueue()" class="pay-btn cash"
+          style="width: 100%; margin: 0; padding: 1rem;">
+          Send & Next <span class="material-icons"
+            style="font-size: 1.2rem; vertical-align: middle; margin-left: 0.5rem;">arrow_forward</span>
+        </button>
+        <div style="display: flex; gap: 0.75rem;">
+          <button onclick="skipCurrent()" class="close-btn"
+            style="flex: 1; border: 1px solid var(--border); background: transparent; color: var(--text-secondary); border-radius: 0.75rem; cursor: pointer; padding: 0.75rem;">Skip</button>
+          <button onclick="stopBroadcast()" class="close-btn"
+            style="flex: 1; border: 1px solid var(--border); background: transparent; color: #ef4444; border-radius: 0.75rem; cursor: pointer; padding: 0.75rem;">Stop</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- QR Code Modal -->
+  <div id="qrModal" class="modal">
+    <div class="modal-content" style="max-width: 400px; text-align: center; padding: 2.5rem;">
+      <div class="modal-header" style="justify-content: center; position: relative;">
+        <h3>Connect WhatsApp</h3>
+        <span class="close" onclick="closeQRModal()" style="position: absolute; right: 0;">&times;</span>
+      </div>
+      <p style="color: var(--text-muted); margin-bottom: 2rem;">Scan this QR code with your WhatsApp to enable automated
+        broadcasting.</p>
+
+      <div id="qrContainer"
+        style="background: white; padding: 1.5rem; border-radius: 1rem; width: 250px; height: 250px; margin: 0 auto 2rem auto; display: flex; align-items: center; justify-content: center;">
+        <div id="qrPlaceholder" style="color: #64748b;">Generating QR...</div>
+        <img id="qrImage" src="" style="display: none; width: 100%; height: 100%;">
+      </div>
+
+      <div id="qrStatus" style="margin-top: 1rem; font-weight: 600; color: var(--primary-light);">
+        Waiting for scan...
+      </div>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/messages.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transactions - M-POS</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <header class="navbar">
+        <h2 class="logo">M-POS</h2>
+        <nav id="main-nav">
+            <!-- Injected by common logic or manually added -->
+            <a href="index.html">POS</a>
+            <a href="dashboard.html">Dashboard</a>
+            <a href="expenses.html">Expenses</a>
+            <a href="products.html">Products</a>
+            <a href="messages.html">Messages</a>
+            <a href="reports.html">Reports</a>
+            <a class="active">Transactions</a>
+            <div class="profile-container">
+                <div class="profile-icon" id="profileIcon">👤</div>
+                <div class="profile-dropdown" id="profileDropdown">
+                    <div class="dropdown-item" id="userNameDisplay">Name</div>
+                    <div class="dropdown-divider"></div>
+                    <div class="dropdown-item" onclick="logout()">Logout</div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="reports-container" style="max-width: 1300px; margin: 2rem auto; padding: 0 2rem;">
+        <div class="reports-header transactions-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2.5rem; background: rgba(30, 41, 59, 0.4); padding: 1.5rem 2rem; border-radius: 1.25rem; backdrop-filter: blur(10px); border: 1px solid var(--border);">
+            <div>
+                <h1 style="font-size: 2.25rem; font-weight: 800; letter-spacing: -1px; margin-bottom: 0.5rem;">Transaction History</h1>
+                <p style="color: var(--text-muted); font-size: 0.95rem;">Track and manage your restaurant sales records</p>
+            </div>
+            <div class="history-filters" style="display: flex; gap: 1rem; align-items: center;">
+                <div style="display: flex; align-items: center; gap: 0.75rem; background: rgba(15, 23, 42, 0.5); padding: 0.5rem 1rem; border-radius: 0.75rem; border: 1px solid var(--border);">
+                    <input type="date" id="historyStartDate" class="date-input" style="background: transparent; border: none; color: var(--text-primary); outline: none; font-family: inherit;">
+                    <span style="color: var(--text-muted);">to</span>
+                    <input type="date" id="historyEndDate" class="date-input" style="background: transparent; border: none; color: var(--text-primary); outline: none; font-family: inherit;">
+                </div>
+                <button onclick="loadTransactions()" class="add-btn" style="padding: 0.75rem 1.5rem; background: var(--primary);">Apply Filter</button>
+                <button onclick="exportTransactions()" class="add-btn secondary" style="padding: 0.75rem 1.5rem;">Export CSV</button>
+            </div>
+        </div>
+        <div class="table-container" style="background: rgba(30, 41, 59, 0.4); border-radius: 1.5rem; padding: 0.5rem; border: 1px solid var(--border); box-shadow: var(--shadow-xl); overflow: hidden;">
+            <table class="data-table" style="width: 100%; border-collapse: separate; border-spacing: 0;">
+                <thead>
+                    <tr style="text-align: left; color: var(--text-muted); background: rgba(15, 23, 42, 0.3);">
+                        <th style="padding: 1.25rem 1rem; font-weight: 600; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 1px; border-bottom: 2px solid var(--border);">Bill Information</th>
+                        <th style="padding: 1.25rem 1rem; font-weight: 600; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 1px; border-bottom: 2px solid var(--border);">Date & Time</th>
+                        <th style="padding: 1.25rem 1rem; font-weight: 600; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 1px; border-bottom: 2px solid var(--border);">Platform</th>
+                        <th style="padding: 1.25rem 1rem; font-weight: 600; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 1px; border-bottom: 2px solid var(--border);">Payment Method</th>
+                        <th style="padding: 1.25rem 1rem; font-weight: 600; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 1px; border-bottom: 2px solid var(--border);">Items Summary</th>
+                        <th style="padding: 1.25rem 1rem; font-weight: 600; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 1px; border-bottom: 2px solid var(--border); text-align: right;">Total Amount</th>
+                    </tr>
+                </thead>
+                <tbody id="transactionsTable">
+                    <!-- JS injected -->
+                </tbody>
+            </table>
+            <div id="historyPagination" class="pagination" style="margin-top: 1rem; justify-content: center;"></div>
+        </div>
+    </main>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <script src="js/api.js"></script>
+    <script src="js/common.js"></script>
+    <script src="js/transactions.js"></script>
+</body>
+
+</html>
